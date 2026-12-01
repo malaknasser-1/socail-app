@@ -1,8 +1,10 @@
-import { Types } from "mongoose";
+﻿import { Types } from "mongoose";
 import { AppError } from "../../../pkg/errors/app-error";
 import { commentRepository } from "../repository/comment.repository";
 import { postRepository } from "../../post/repository/post.repository";
 import { postService } from "../../post/service/post.service";
+import { notificationService } from "../../notification/service/notification.service";
+import { NotificationType } from "../../notification/enum/notification-type.enum";
 
 class CommentService {
   private async getCommentOrFail(id: string) {
@@ -12,12 +14,19 @@ class CommentService {
   }
 
   async create(userId: string, postId: string, content: string) {
-    await postService.getPostForViewer(userId, postId);
-    return commentRepository.create({
+    const post = await postService.getPostForViewer(userId, postId);
+    const comment = await commentRepository.create({
       post: new Types.ObjectId(postId),
       author: new Types.ObjectId(userId),
       content,
     });
+    await notificationService.notify({
+      recipient: String(post.author),
+      sender: userId,
+      type: NotificationType.COMMENT,
+      target: postId,
+    });
+    return comment;
   }
 
   async getPostComments(viewerId: string, postId: string, page: number, limit: number) {

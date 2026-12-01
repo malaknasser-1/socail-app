@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+﻿import { Types } from "mongoose";
 import { AppError } from "../../../pkg/errors/app-error";
 import { postRepository } from "../repository/post.repository";
 import { commentRepository } from "../../comment/repository/comment.repository";
@@ -34,6 +34,13 @@ class PostService {
     return postRepository.create({ author: new Types.ObjectId(userId), ...dto });
   }
 
+  async getFeed(userId: string, page: number, limit: number) {
+    const rels = await followRepository
+      .find({ follower: userId, status: FollowStatus.ACCEPTED })
+      .select("following");
+    const authorIds = [...rels.map((r) => r.following), new Types.ObjectId(userId)];
+    return postRepository.findFeed(authorIds, page, limit);
+  }
   async getMyPosts(userId: string, page: number, limit: number) {
     return postRepository.findByAuthor(userId, page, limit);
   }

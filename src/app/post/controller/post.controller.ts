@@ -1,4 +1,4 @@
-import { Response } from "express";
+﻿import { Response } from "express";
 import { AuthRequest } from "../../../pkg/middleware/auth.middleware";
 import { sendSuccess } from "../../../pkg/utils/response";
 import { postService } from "../service/post.service";
@@ -13,6 +13,10 @@ class PostController {
     sendSuccess(res, await postService.getMyPosts(req.userId!, page, limit));
   };
 
+  getFeed = async (req: AuthRequest, res: Response) => {
+    const { page, limit } = paginationDto.parse(req.query);
+    sendSuccess(res, await postService.getFeed(req.userId!, page, limit));
+  };
   getOne = async (req: AuthRequest, res: Response) =>
     sendSuccess(res, await postService.getOne(req.userId!, String(req.params.id)));
 

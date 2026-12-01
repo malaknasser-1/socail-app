@@ -1,9 +1,11 @@
-import { Types } from "mongoose";
+﻿import { Types } from "mongoose";
 import { AppError } from "../../../pkg/errors/app-error";
 import { userRepository } from "../repository/user.repository";
 import { followRepository } from "../repository/follow.repository";
 import { FollowStatus } from "../enum/follow-status.enum";
 import { UpdateProfileDto } from "../dto/user.dto";
+import { notificationService } from "../../notification/service/notification.service";
+import { NotificationType } from "../../notification/enum/notification-type.enum";
 
 class UserService {
   private async counts(userId: string) {
@@ -86,6 +88,12 @@ class UserService {
       following: new Types.ObjectId(targetId),
       status,
     });
+    await notificationService.notify({
+      recipient: targetId,
+      sender: me,
+      type: status === FollowStatus.PENDING ? NotificationType.FOLLOW_REQUEST : NotificationType.FOLLOW,
+      target: me,
+    });
     return { status };
   }
 
@@ -108,6 +116,12 @@ class UserService {
       { $set: { status: FollowStatus.ACCEPTED } }
     );
     if (res.modifiedCount === 0) throw new AppError("Request not found", 404);
+    await notificationService.notify({
+      recipient: followerId,
+      sender: me,
+      type: NotificationType.FOLLOW_ACCEPTED,
+      target: me,
+    });
     return { message: "Request accepted" };
   }
 
