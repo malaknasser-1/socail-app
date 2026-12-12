@@ -1,4 +1,4 @@
-﻿import { Types } from "mongoose";
+import { Types } from "mongoose";
 import { NotificationType } from "../enum/notification-type.enum";
 
 export interface INotification {
@@ -8,5 +8,6 @@ export interface INotification {
   type: NotificationType;
   target_id: Types.ObjectId;
   is_read: boolean;
+  is_seen?: boolean;
   created_at?: Date;
 }

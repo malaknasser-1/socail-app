@@ -1,4 +1,4 @@
-﻿import { Response } from "express";
+import { Response } from "express";
 import { AuthRequest } from "../../../pkg/middleware/auth.middleware";
 import { sendSuccess } from "../../../pkg/utils/response";
 import { notificationService } from "../service/notification.service";
@@ -15,6 +15,9 @@ class NotificationController {
 
   markAsRead = async (req: AuthRequest, res: Response) =>
     sendSuccess(res, await notificationService.markAsRead(req.userId!, String(req.params.id)));
+
+  remove = async (req: AuthRequest, res: Response) =>
+    sendSuccess(res, await notificationService.remove(req.userId!, String(req.params.id)));
 
   markAllAsRead = async (req: AuthRequest, res: Response) =>
     sendSuccess(res, await notificationService.markAllAsRead(req.userId!));

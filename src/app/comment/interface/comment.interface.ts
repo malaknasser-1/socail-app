@@ -5,5 +5,6 @@ export interface IComment {
   post: Types.ObjectId;
   author: Types.ObjectId;
   content: string;
+  parent?: Types.ObjectId | null;
   createdAt?: Date;
 }

@@ -1,4 +1,4 @@
-﻿import { Types } from "mongoose";
+import { Types } from "mongoose";
 import { AppError } from "../../../pkg/errors/app-error";
 import { notificationRepository } from "../repository/notification.repository";
 import { NotificationType } from "../enum/notification-type.enum";
@@ -11,7 +11,6 @@ interface NotifyInput {
 }
 
 class NotificationService {
-  // بتتنده من أي service تاني. فشلها ما يوقفش العملية الأساسية (follow / comment)
   async notify({ recipient, sender, type, target }: NotifyInput) {
     if (recipient === sender) return;
     try {
@@ -28,11 +27,16 @@ class NotificationService {
   }
 
   async list(userId: string, page: number, limit: number) {
-    return notificationRepository.findByRecipient(userId, page, limit);
+    const [notifications, unseenCount] = await Promise.all([
+      notificationRepository.findByRecipient(userId, page, limit),
+      notificationRepository.countUnread(userId),
+    ]);
+    return { unseenCount, notifications };
   }
 
   async unreadCount(userId: string) {
-    return { unreadCount: await notificationRepository.countUnread(userId) };
+    const count = await notificationRepository.countUnread(userId);
+    return { unreadCount: count, unseenCount: count };
   }
 
   async markAsRead(userId: string, notificationId: string) {
@@ -46,7 +50,21 @@ class NotificationService {
 
   async markAllAsRead(userId: string) {
     await notificationRepository.markAllRead(userId);
-    return { message: "All notifications marked as read" };
+    return { message: "All notifications marked as seen" };
+  }
+
+  async remove(userId: string, notificationId: string) {
+    const res = await notificationRepository.deleteOne({ _id: notificationId, recipient_id: userId });
+    if (res.deletedCount === 0) throw new AppError("Notification not found", 404);
+    return { message: "Notification deleted" };
+  }
+
+  async removeForComments(commentIds: Array<Types.ObjectId | string>) {
+    if (!commentIds.length) return;
+    await notificationRepository.deleteMany({
+      type: { $in: [NotificationType.COMMENT, NotificationType.REPLY] },
+      target_id: { $in: commentIds },
+    });
   }
 }
 

@@ -1,10 +1,11 @@
-﻿import { Types } from "mongoose";
+import { Types } from "mongoose";
 import { AppError } from "../../../pkg/errors/app-error";
 import { postRepository } from "../repository/post.repository";
 import { commentRepository } from "../../comment/repository/comment.repository";
 import { userRepository } from "../../user/repository/user.repository";
 import { followRepository } from "../../user/repository/follow.repository";
 import { FollowStatus } from "../../user/enum/follow-status.enum";
+import { notificationService } from "../../notification/service/notification.service";
 import { CreatePostDto, UpdatePostDto } from "../dto/post.dto";
 
 class PostService {
@@ -58,7 +59,10 @@ class PostService {
   async delete(userId: string, postId: string) {
     await this.getOwnedPost(userId, postId);
     await postRepository.deleteOne({ _id: postId });
+
+    const comments = await commentRepository.find({ post: postId }).select("_id");
     await commentRepository.deleteMany({ post: postId });
+    await notificationService.removeForComments(comments.map((c) => c._id));
     return { message: "Post deleted" };
   }
 }

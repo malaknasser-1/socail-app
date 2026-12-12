@@ -2,20 +2,25 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import router from "./route";
+import { mountGraphQL } from "./graphql";
 import { errorHandler, notFound } from "./pkg/middleware/error.middleware";
 
-const app = express();
+export const createApp = async () => {
+  const app = express();
 
-app.use(helmet());
-app.use(cors());
-app.use(express.json());
+  await mountGraphQL(app);
 
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
-});
-app.use("/api/v1", router);
+  app.use(helmet());
+  app.use(cors());
+  app.use(express.json());
 
-app.use(notFound);
-app.use(errorHandler);
+  app.get("/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
+  app.use("/api/v1", router);
 
-export default app;
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
+};

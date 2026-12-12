@@ -22,6 +22,12 @@ commentRouter.get(
 );
 
 commentRouter.get("/comments/:id", authenticate, validate(idParamDto, "params"), commentController.getOne);
+commentRouter.get(
+  "/comments/:id/replies",
+  authenticate,
+  validate(idParamDto, "params"),
+  commentController.getReplies
+);
 commentRouter.patch(
   "/comments/:id",
   authenticate,

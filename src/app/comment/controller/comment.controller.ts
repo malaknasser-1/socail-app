@@ -6,11 +6,16 @@ import { paginationDto } from "../../user/dto/user.dto";
 
 class CommentController {
   create = async (req: AuthRequest, res: Response) =>
-    sendSuccess(res, await commentService.create(req.userId!, String(req.params.postId), req.body.content), 201);
+    sendSuccess(res, await commentService.create(req.userId!, String(req.params.postId), req.body), 201);
 
   getPostComments = async (req: AuthRequest, res: Response) => {
     const { page, limit } = paginationDto.parse(req.query);
     sendSuccess(res, await commentService.getPostComments(req.userId!, String(req.params.postId), page, limit));
+  };
+
+  getReplies = async (req: AuthRequest, res: Response) => {
+    const { page, limit } = paginationDto.parse(req.query);
+    sendSuccess(res, await commentService.getReplies(req.userId!, String(req.params.id), page, limit));
   };
 
   getOne = async (req: AuthRequest, res: Response) =>
